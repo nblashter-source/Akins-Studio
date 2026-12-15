@@ -15,7 +15,10 @@ jobs:
       - name: Extract project ZIP if uploaded as archive
         run: |
           if [ ! -f "build.gradle.kts" ]; then
-            ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
+            ZIP_FILE=$(ls -1 *.zip 2>/dev/null | grep -v '^[[:space:]]' | tail -n 1 || true)
+            if [ -z "$ZIP_FILE" ]; then
+              ZIP_FILE=$(ls -1 *.zip 2>/dev/null | tail -n 1 || true)
+            fi
             if [ -n "$ZIP_FILE" ]; then
               echo "Extracting $ZIP_FILE..."
               unzip -o "$ZIP_FILE"
@@ -44,7 +47,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: catatanku-debug-apk
+          name: akins-studio-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          
